@@ -150,6 +150,8 @@ def gemini_endpoint():
     tok_var = os.environ.get("GEMINI_TOKEN_ENV", "")
     base = os.environ.get(url_var, "") if url_var else ""
     headers = {"content-type": "application/json"}
+    if os.environ.get("GEMINI_API_KEY"):  # GitHub Actions など
+        headers["x-goog-api-key"] = os.environ["GEMINI_API_KEY"]
     if base:
         headers["x-api-key"] = os.environ.get(tok_var, "")
         return base.rstrip("/"), headers

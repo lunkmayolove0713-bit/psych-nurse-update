@@ -3,10 +3,20 @@
 "use strict";
 
 // ------------------------------------------------------------ データ取得（静的JSON）
-async function getJSON(path) {
-  const r = await fetch(path, { cache: "no-cache" });
+// 毎日GitHub Actionsで更新されるデータを優先し、取得できなければ同梱データを使う
+const REMOTE = "https://raw.githubusercontent.com/lunkmayolove0713-bit/psych-nurse-update/main/static/";
+let useRemote = true;
+async function fetchJSON(url) {
+  const r = await fetch(url, { cache: "no-cache" });
   if (!r.ok) throw new Error("HTTP " + r.status);
   return r.json();
+}
+async function getJSON(path) {
+  if (useRemote) {
+    try { return await fetchJSON(REMOTE + path.replace(/^\.\//, "")); }
+    catch (e) { useRemote = false; }
+  }
+  return fetchJSON(path);
 }
 
 // ------------------------------------------------------------ 定数
