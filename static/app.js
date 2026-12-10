@@ -37,10 +37,11 @@ const nextLv = n => { const i = LEVELS.indexOf(lvOf(n)); return LEVELS[i + 1] ||
 const stars = n => { n = Math.max(0, Math.min(5, Number(n) || 0)); return "★".repeat(n) + "☆".repeat(5 - n); };
 const scoreColor = n => ({5:"#c4553a",4:"#d9822b",3:"#b9921c",2:"#3f7fb5",1:"#8a9391"}[n] || "#8a9391");
 
-// ------------------------------------------------------------ 端末保存（使えない環境ではサーバー保存のみ）
+// ------------------------------------------------------------ 保存（表示中のみ保持）
+const memStore = {};
 const local = {
-  get(k, fb) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? fb : v; } catch (e) { return fb; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  get(k, fb) { return k in memStore ? memStore[k] : fb; },
+  set(k, v) { memStore[k] = v; },
 };
 
 let state = {
