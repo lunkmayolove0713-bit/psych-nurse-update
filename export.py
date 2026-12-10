@@ -8,6 +8,18 @@ LIST = ["titleJa", "category", "theme", "studyDesign", "overall", "nursingUtilit
 DETAIL = ["sampleSize", "followUp", "background", "objective", "methods", "participants", "primaryOutcome",
           "results", "conclusion", "nursingImplication", "japanNote", "summary3lines", "model"]
 
+import re
+CNT = re.compile(r"[（(]\s*\d+\s*字\s*(程度|以内)?\s*[）)]\s*$")
+def clean(ev):
+    for k in ("takeHomeMessage", "nursingImplication", "japanNote"):
+        if isinstance(ev.get(k), str):
+            ev[k] = CNT.sub("", ev[k].strip())
+    ev["summary3lines"] = [CNT.sub("", x.strip()) for x in ev.get("summary3lines") or []]
+    for k, none in (("category", "その他"), ("theme", "該当なし")):
+        v = ev.get(k) or []
+        if len(v) > 1 and none in v:
+            ev[k] = [x for x in v if x != none]
+
 def main():
     con = collector.db()
     rows = con.execute("SELECT * FROM papers WHERE eval_status='done' ORDER BY edat DESC").fetchall()
@@ -16,6 +28,7 @@ def main():
     items = []
     for r in rows:
         ev = json.loads(r["eval_json"])
+        clean(ev)
         it = {"id": r["pmid"], "journal": r["journal"], "pubDate": r["pub_date"], "edat": r["edat"],
               "titleEn": r["title_en"], "oa": bool(r["pmcid"])}
         it.update({k: ev.get(k) for k in LIST})

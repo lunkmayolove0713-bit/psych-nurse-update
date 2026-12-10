@@ -224,8 +224,8 @@ function card(p, rank) {
   const fav = state.favoriteIds.includes(p.id), read = state.readIds.includes(p.id);
   const RB = ["#c4553a", "#d9822b", "#b9921c"];
   return h("button", { class: "card" + (p.overall === 5 ? " top" : "") + (read ? " read" : ""), onclick: () => openDetail(p.id) },
-    rank && rank <= 3 && h("span", { class: "rank", style: { background: RB[rank - 1] } }, ["1st", "2nd", "3rd"][rank - 1]),
-    h("div", { class: "chips", style: { marginTop: rank && rank <= 3 ? "6px" : 0 } },
+    rank > 0 && rank <= 3 ? h("span", { class: "rank", style: { background: RB[rank - 1] } }, ["1st", "2nd", "3rd"][rank - 1]) : null,
+    h("div", { class: "chips", style: { marginTop: rank > 0 && rank <= 3 ? "6px" : 0 } },
       isNew(p) && h("span", { class: "chip new" }, "NEW"),
       h("span", { class: "chip score", style: { background: scoreColor(p.overall) } }, "AI総合評価 " + stars(p.overall)),
       (p.category || []).map(c => h("span", { class: "chip cat" }, c)),
